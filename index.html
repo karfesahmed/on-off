@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary Light Bulbs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            padding: 2vh 2vw;
+        }
+
+        .title {
+            font-size: clamp(1.2rem, 4vh, 2.5rem);
+            font-weight: 700;
+            margin-bottom: clamp(1rem, 3vh, 2rem);
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .bulbs-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: clamp(2rem, 5vw, 6rem);
+            margin-bottom: clamp(1.5rem, 4vh, 3rem);
+            flex-wrap: nowrap;
+        }
+
+        .bulb-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(0.8rem, 2vh, 1.5rem);
+        }
+
+        .bulb {
+            width: clamp(60px, 12vw, 120px);
+            height: clamp(60px, 12vw, 120px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #444, #222);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .bulb.on {
+            background: radial-gradient(circle at 30% 30%, #fff59d, #ffd54f);
+            box-shadow: 
+                0 0 clamp(20px, 4vw, 40px) rgba(255, 213, 79, 0.8),
+                0 0 clamp(40px, 8vw, 80px) rgba(255, 213, 79, 0.4),
+                0 8px 20px rgba(0,0,0,0.3);
+            animation: glow 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                box-shadow: 
+                    0 0 clamp(20px, 4vw, 40px) rgba(255, 213, 79, 0.8),
+                    0 0 clamp(40px, 8vw, 80px) rgba(255, 213, 79, 0.4),
+                    0 8px 20px rgba(0,0,0,0.3);
+            }
+            to {
+                box-shadow: 
+                    0 0 clamp(30px, 6vw, 60px) rgba(255, 213, 79, 1),
+                    0 0 clamp(60px, 12vw, 120px) rgba(255, 213, 79, 0.6),
+                    0 8px 20px rgba(0,0,0,0.3);
+            }
+        }
+
+        .weight-label {
+            font-size: clamp(1rem, 2.5vh, 1.5rem);
+            font-weight: 600;
+            color: #ffd54f;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: clamp(50px, 10vw, 70px);
+            height: clamp(26px, 5vw, 34px);
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #555;
+            transition: 0.4s;
+            border-radius: 34px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: clamp(18px, 3.5vw, 26px);
+            width: clamp(18px, 3.5vw, 26px);
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        input:checked + .slider {
+            background-color: #4caf50;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(clamp(22px, 4.5vw, 36px));
+        }
+
+        .binary-display {
+            font-size: clamp(1.5rem, 4vh, 3rem);
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            min-width: clamp(30px, 6vw, 50px);
+            text-align: center;
+        }
+
+        .result-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: clamp(1rem, 3vh, 2rem) clamp(1.5rem, 5vw, 3rem);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            min-width: clamp(200px, 50vw, 500px);
+            text-align: center;
+        }
+
+        .equation {
+            font-size: clamp(1.8rem, 5vh, 4rem);
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            letter-spacing: clamp(2px, 0.5vw, 8px);
+            line-height: 1.2;
+        }
+
+        @media (max-width: 768px) {
+            .bulbs-container {
+                gap: clamp(1.5rem, 4vw, 3rem);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 1vh 2vw;
+            }
+            
+            .bulbs-container {
+                gap: clamp(1rem, 3vw, 2rem);
+                margin-bottom: clamp(1rem, 2vh, 1.5rem);
+            }
+        }
+
+        @media (max-height: 600px) {
+            .title {
+                margin-bottom: clamp(0.5rem, 2vh, 1rem);
+            }
+            
+            .bulbs-container {
+                margin-bottom: clamp(1rem, 2vh, 1.5rem);
+            }
+            
+            .bulb-wrapper {
+                gap: clamp(0.5rem, 1.5vh, 1rem);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">Binary Light Bulbs Calculator</div>
+        
+        <div class="bulbs-container">
+            <div class="bulb-wrapper">
+                <div class="weight-label">Value: 4</div>
+                <div class="bulb" id="bulb3"></div>
+                <label class="switch">
+                    <input type="checkbox" id="switch3">
+                    <span class="slider"></span>
+                </label>
+                <div class="binary-display" id="binary3">0</div>
+            </div>
+
+            <div class="bulb-wrapper">
+                <div class="weight-label">Value: 2</div>
+                <div class="bulb" id="bulb2"></div>
+                <label class="switch">
+                    <input type="checkbox" id="switch2">
+                    <span class="slider"></span>
+                </label>
+                <div class="binary-display" id="binary2">0</div>
+            </div>
+
+            <div class="bulb-wrapper">
+                <div class="weight-label">Value: 1</div>
+                <div class="bulb" id="bulb1"></div>
+                <label class="switch">
+                    <input type="checkbox" id="switch1">
+                    <span class="slider"></span>
+                </label>
+                <div class="binary-display" id="binary1">0</div>
+            </div>
+        </div>
+
+        <div class="result-container">
+            <div class="equation" id="equation">0 = 0</div>
+        </div>
+    </div>
+
+    <script>
+        const bulbs = {
+            1: { value: 1, bulbEl: document.getElementById('bulb1'), switchEl: document.getElementById('switch1'), binaryEl: document.getElementById('binary1') },
+            2: { value: 2, bulbEl: document.getElementById('bulb2'), switchEl: document.getElementById('switch2'), binaryEl: document.getElementById('binary2') },
+            3: { value: 4, bulbEl: document.getElementById('bulb3'), switchEl: document.getElementById('switch3'), binaryEl: document.getElementById('binary3') }
+        };
+
+        const equationEl = document.getElementById('equation');
+
+        function updateDisplay() {
+            const activeBulbs = [];
+            let total = 0;
+
+            for (const key in bulbs) {
+                const bulb = bulbs[key];
+                const isOn = bulb.switchEl.checked;
+
+                if (isOn) {
+                    bulb.bulbEl.classList.add('on');
+                    bulb.binaryEl.textContent = '1';
+                    activeBulbs.push(bulb.value);
+                    total += bulb.value;
+                } else {
+                    bulb.bulbEl.classList.remove('on');
+                    bulb.binaryEl.textContent = '0';
+                }
+            }
+
+            if (activeBulbs.length === 0) {
+                equationEl.textContent = '0 = 0';
+            } else if (activeBulbs.length === 1) {
+                equationEl.textContent = `${activeBulbs[0]} = ${total}`;
+            } else {
+                const equation = activeBulbs.join(' + ');
+                equationEl.textContent = `${equation} = ${total}`;
+            }
+        }
+
+        for (const key in bulbs) {
+            bulbs[key].switchEl.addEventListener('change', updateDisplay);
+        }
+
+        updateDisplay();
+    </script>
+</body>
+</html>
